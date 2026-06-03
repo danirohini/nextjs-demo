@@ -18,6 +18,8 @@ interface NewsAchievementsProps {
 export default function NewsAchievements({ items }: NewsAchievementsProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | 'news' | 'achievement'>('all');
 
+  const m = motion as any;
+
   const filteredItems =
     activeFilter === 'all' ? items : items.filter((item) => item.category === activeFilter);
 
@@ -46,14 +48,14 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
   return (
     <section className="relative w-full overflow-hidden">
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
+        <m.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
         >
-          <motion.span
+          <m.span
             className="inline-block px-4 py-2 mb-4 text-sm font-semibold text-white bg-[#1D4E89] rounded-full"
             initial={{ scale: 0 }}
             whileInView={{ scale: 1 }}
@@ -61,9 +63,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
             transition={{ type: 'spring', delay: 0.2 }}
           >
             📰 Latest Updates
-          </motion.span>
+          </m.span>
 
-          <motion.h2
+          <m.h2
             className="text-4xl sm:text-5xl font-bold text-brand-500 dark:text-white mt-4 mb-4"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -71,9 +73,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
             transition={{ delay: 0.1, duration: 0.6 }}
           >
             News & Achievements
-          </motion.h2>
+          </m.h2>
 
-          <motion.p
+          <m.p
             className="text-slate-700 dark:text-slate-300 text-lg max-w-2xl mx-auto"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -81,10 +83,10 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
             transition={{ delay: 0.2, duration: 0.6 }}
           >
             Stay updated with our latest milestones, research breakthroughs, and institutional achievements
-          </motion.p>
-        </motion.div>
+          </m.p>
+        </m.div>
 
-        <motion.div
+        <m.div
           className="flex justify-center gap-4 mb-12 flex-wrap"
           initial={{ opacity: 0, y: -10 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -92,7 +94,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
           transition={{ delay: 0.3, duration: 0.5 }}
         >
           {['all', 'news', 'achievement'].map((filter) => (
-            <motion.button
+            <m.button
               key={filter}
               onClick={() => setActiveFilter(filter as 'all' | 'news' | 'achievement')}
               className={`px-6 py-2 rounded-full font-semibold transition-all ${
@@ -108,12 +110,12 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                 : filter === 'news'
                   ? '📰 News'
                   : '🏆 Achievements'}
-            </motion.button>
+            </m.button>
           ))}
-        </motion.div>
+        </m.div>
 
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={containerVariants}
             initial="hidden"
@@ -121,7 +123,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
             viewport={{ once: true, margin: '-100px' }}
           >
             {filteredItems.map((item) => (
-              <motion.div
+              <m.div
                 key={item.id}
                 variants={itemVariants}
                 exit="exit"
@@ -133,7 +135,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     <div className="absolute inset-0" />
                   </div>
 
-                  <motion.div
+                  <m.div
                     className="relative z-10 text-5xl mb-4"
                     initial={{ scale: 0, rotate: -20 }}
                     whileInView={{ scale: 1, rotate: 0 }}
@@ -145,9 +147,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     }}
                   >
                     {item.category === 'achievement' ? '🏆' : '📰'}
-                  </motion.div>
+                  </m.div>
 
-                  <motion.div
+                  <m.div
                     className="relative z-10 mb-3"
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
@@ -163,9 +165,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     >
                       {item.category === 'achievement' ? '🏆 Achievement' : '📰 News'}
                     </span>
-                  </motion.div>
+                  </m.div>
 
-                  <motion.h3
+                  <m.h3
                     className="relative z-10 text-xl font-bold text-white mb-3"
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
@@ -173,9 +175,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     transition={{ delay: 0.35, duration: 0.5 }}
                   >
                     {item.title}
-                  </motion.h3>
+                  </m.h3>
 
-                  <motion.p
+                  <m.p
                     className="relative z-10 text-gray-300 text-sm leading-relaxed mb-4"
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
@@ -183,9 +185,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     transition={{ delay: 0.4, duration: 0.5 }}
                   >
                     {item.excerpt}
-                  </motion.p>
+                  </m.p>
 
-                  <motion.div
+                  <m.div
                     className="relative z-10 w-12 h-1 bg-gradient-to-r from-[#1D4E89] to-transparent mb-4"
                     initial={{ width: 0 }}
                     whileInView={{ width: 48 }}
@@ -193,7 +195,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                     transition={{ delay: 0.45, duration: 0.5 }}
                   />
 
-                  <motion.div
+                  <m.div
                     className="relative z-10 flex items-center gap-2 text-gray-400 text-sm"
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
@@ -202,19 +204,19 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
                   >
                     <Calendar size={16} />
                     <span>{item.date}</span>
-                  </motion.div>
+                  </m.div>
 
-                  <motion.div
+                  <m.div
                     className="absolute inset-0 bg-gradient-to-r from-[#1D4E89]/0 via-[#F2C94C]/0 to-[#1D4E89]/0 rounded-2xl opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-300 pointer-events-none"
                     initial={false}
                   />
                 </div>
-              </motion.div>
+              </m.div>
             ))}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
 
-        <motion.div
+        <m.div
           className="mt-20 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -227,7 +229,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
             { number: '#5', label: 'National Rank' },
             { number: '50+', label: 'Research Papers' },
           ].map((stat, index) => (
-            <motion.div
+            <m.div
               key={index}
               className="bg-gradient-to-br from-[#1D4E89]/20 to-[#1D4E89]/5 border border-[#1D4E89]/20 rounded-xl p-6 text-center backdrop-blur-sm hover:border-[#1D4E89]/50 transition-all"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -236,17 +238,17 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
               transition={{ delay: index * 0.1 + 0.5, type: 'spring' }}
               whileHover={{ y: -4 }}
             >
-              <motion.p
+              <m.p
                 className="text-3xl sm:text-4xl font-bold text-[#1D4E89] mb-2"
                 animate={{ scale: [1, 1.05, 1] }}
                 transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
               >
                 {stat.number}
-              </motion.p>
+              </m.p>
               <p className="text-gray-400 text-sm">{stat.label}</p>
-            </motion.div>
+            </m.div>
           ))}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ interface Slide {
 }
 
 export default function CarouselSlider() {
+  const m = motion as any;
   const slides: Slide[] = [
     {
       id: 1,
@@ -89,7 +90,7 @@ export default function CarouselSlider() {
         <div className="relative">
           <div className="overflow-hidden rounded-2xl">
             <AnimatePresence initial={false} custom={direction} mode="wait">
-              <motion.div
+              <m.div
                 key={currentIndex}
                 custom={direction}
                 variants={slideVariants}
@@ -112,40 +113,40 @@ export default function CarouselSlider() {
                   </div>
 
                   {/* Content */}
-                  <motion.div
+                  <m.div
                     className="relative h-full flex flex-col items-center justify-center px-6 sm:px-12 py-16 text-center"
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2, duration: 0.5 }}
                   >
-                    <motion.div
+                    <m.div
                       className="text-7xl sm:text-8xl mb-6"
                       initial={{ scale: 0, rotate: -20 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
                     >
                       {slides[currentIndex].icon}
-                    </motion.div>
+                    </m.div>
 
-                    <motion.h3
+                    <m.h3
                       className="text-4xl sm:text-5xl font-bold text-white mb-4"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.4, duration: 0.5 }}
                     >
                       {slides[currentIndex].title}
-                    </motion.h3>
+                    </m.h3>
 
-                    <motion.p
+                    <m.p
                       className="text-lg sm:text-xl text-white/90 max-w-2xl"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5, duration: 0.5 }}
                     >
                       {slides[currentIndex].description}
-                    </motion.p>
+                    </m.p>
 
-                    <motion.button
+                    <m.button
                       className="mt-8 px-8 py-3 bg-white text-[#1D4E89] font-bold rounded-lg hover:bg-gray-100 transition-colors"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
@@ -154,21 +155,21 @@ export default function CarouselSlider() {
                       transition={{ delay: 0.6, duration: 0.5 }}
                     >
                       Learn More
-                    </motion.button>
-                  </motion.div>
+                    </m.button>
+                  </m.div>
 
                   {/* Slide counter */}
                   <div className="absolute top-6 right-6 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-white font-semibold">
                     {currentIndex + 1} / {slides.length}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 
           {/* Navigation Buttons */}
           <div className="absolute inset-0 pointer-events-none flex items-center justify-between px-4">
-            <motion.button
+            <m.button
               onClick={() => paginate(-1)}
               className="pointer-events-auto p-3 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md transition-colors"
               whileHover={{ scale: 1.1 }}
@@ -176,9 +177,9 @@ export default function CarouselSlider() {
               aria-label="Previous slide"
             >
               <ChevronLeft size={28} />
-            </motion.button>
+            </m.button>
 
-            <motion.button
+            <m.button
               onClick={() => paginate(1)}
               className="pointer-events-auto p-3 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md transition-colors"
               whileHover={{ scale: 1.1 }}
@@ -186,19 +187,19 @@ export default function CarouselSlider() {
               aria-label="Next slide"
             >
               <ChevronRight size={28} />
-            </motion.button>
+            </m.button>
           </div>
         </div>
 
         {/* Dot indicators */}
-        <motion.div
+        <m.div
           className="flex justify-center gap-3 mt-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8, duration: 0.5 }}
         >
           {slides.map((_, index) => (
-            <motion.button
+            <m.button
               key={index}
               onClick={() => {
                 setDirection(index > currentIndex ? 1 : -1);
@@ -216,24 +217,24 @@ export default function CarouselSlider() {
               aria-label={`Go to slide ${index + 1}`}
             />
           ))}
-        </motion.div>
+        </m.div>
 
         {/* Autoplay indicator */}
-        <motion.div
+        <m.div
           className="mt-6 text-center text-gray-400 text-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1, duration: 0.5 }}
         >
          {/*  {autoplay && (
-            <motion.span
+            <m.span
               animate={{ opacity: [0.5, 1, 0.5] }}
               transition={{ duration: 2, repeat: Infinity }}
             >
               Autoplay enabled • Click arrow or dots to navigate
-            </motion.span>
+            </m.span>
           )} */}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
