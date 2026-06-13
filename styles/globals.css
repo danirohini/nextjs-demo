@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg: #f8fbff;
   --fg: #0f172a;
@@ -20,6 +22,7 @@ html,
 body,
 #__next {
   height: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -49,3 +52,33 @@ body {
   border-radius: 0.375rem;
   z-index: 9999;
 }
+
+/* Marquee for placement partner cards */
+.marquee-container {
+  overflow: hidden;
+}
+
+.marquee {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  animation: marquee 18s linear infinite;
+}
+
+.marquee:hover {
+  animation-play-state: paused;
+}
+
+.marquee > * {
+  flex: 0 0 auto;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+

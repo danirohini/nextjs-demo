@@ -43,3 +43,30 @@ export async function getTestimonial(): Promise<Testimonial[]> {
     return [];
   }
 }
+
+export type CarouselSlide = {
+  caption?: string;
+  image?: {
+    asset?: {
+      _id?: string;
+      url?: string;
+    };
+  };
+};
+
+export async function getCarousel(): Promise<CarouselSlide[]> {
+  const query = `*[_type == "carousel"]{_id, _type, title, slides[]{caption, image{asset->{_id, url}}}}`;
+
+  try {
+    const data = await fetchSanity<any>(query);
+    // Return slides from the first carousel document found
+    const items = data.result ?? [];
+    if (Array.isArray(items) && items.length > 0) {
+      return items[0].slides ?? [];
+    }
+    return [];
+  } catch (error) {
+    console.error('Failed to fetch carousel from Sanity:', error);
+    return [];
+  }
+}

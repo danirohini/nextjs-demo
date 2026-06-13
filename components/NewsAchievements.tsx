@@ -66,7 +66,7 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
           </m.span>
 
           <m.h2
-            className="text-4xl sm:text-5xl font-bold text-brand-500 dark:text-white mt-4 mb-4"
+            className="text-4xl sm:text-5xl font-bold text-[#1D4E89] dark:text-white mt-4 mb-4"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: '-100px' }}
@@ -96,7 +96,9 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
           {['all', 'news', 'achievement'].map((filter) => (
             <m.button
               key={filter}
+              type="button"
               onClick={() => setActiveFilter(filter as 'all' | 'news' | 'achievement')}
+              aria-pressed={activeFilter === filter}
               className={`px-6 py-2 rounded-full font-semibold transition-all ${
                 activeFilter === filter
                   ? 'bg-[#1D4E89] text-slate-100 shadow-lg'
@@ -216,39 +218,6 @@ export default function NewsAchievements({ items }: NewsAchievementsProps) {
           </m.div>
         </AnimatePresence>
 
-        <m.div
-          className="mt-20 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ staggerChildren: 0.1, delayChildren: 0.4 }}
-        >
-          {[
-            { number: '15+', label: 'Patents Filed' },
-            { number: '100%', label: 'Placement Rate' },
-            { number: '#5', label: 'National Rank' },
-            { number: '50+', label: 'Research Papers' },
-          ].map((stat, index) => (
-            <m.div
-              key={index}
-              className="bg-gradient-to-br from-[#1D4E89]/20 to-[#1D4E89]/5 border border-[#1D4E89]/20 rounded-xl p-6 text-center backdrop-blur-sm hover:border-[#1D4E89]/50 transition-all"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 + 0.5, type: 'spring' }}
-              whileHover={{ y: -4 }}
-            >
-              <m.p
-                className="text-3xl sm:text-4xl font-bold text-[#1D4E89] mb-2"
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
-              >
-                {stat.number}
-              </m.p>
-              <p className="text-gray-400 text-sm">{stat.label}</p>
-            </m.div>
-          ))}
-        </m.div>
       </div>
     </section>
   );

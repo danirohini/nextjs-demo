@@ -1,8 +1,8 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Accessibility, Headphones, Globe, ChevronDown } from 'lucide-react';
+import { Accessibility, Headphones, Globe, ChevronDown, Search, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import logo from '../assets/logo.png';
 
@@ -103,193 +103,286 @@ const menuItems = [
   { label: 'ACM Chapter', href: '/page/acm-sigchi-iiit-pune' },
 ];
 
+const iconBtnClass =
+  'inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1D4E89]/30 bg-[#1D4E89]/10 text-[#1D4E89] transition hover:bg-[#1D4E89]/20 hover:border-[#1D4E89]/50 dark:border-[#1D4E89]/40 dark:bg-[#1D4E89]/20 dark:text-white dark:hover:bg-[#1D4E89]/30 dark:hover:border-white/20';
+
+type FontSize = 'small' | 'normal' | 'large';
+
+const fontSizeOptions: { key: FontSize; label: string; size: string }[] = [
+  { key: 'small',  label: 'A-', size: '87.5%'  },
+  { key: 'normal', label: 'A',  size: '100%'   },
+  { key: 'large',  label: 'A+', size: '112.5%' },
+];
+
+function AccessibilityDropdown({ size, onChange }: { size: FontSize; onChange: (s: FontSize) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((p) => !p)}
+        aria-label="Accessibility options"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        title="Accessibility options"
+        className={iconBtnClass}
+      >
+        <Accessibility size={18} />
+      </button>
+      {open && (
+        <div className="absolute left-0 z-50 mt-2 overflow-hidden rounded-2xl border border-[#1D4E89]/20 bg-white shadow-xl dark:border-[#1D4E89]/30 dark:bg-slate-900">
+          {fontSizeOptions.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => { onChange(key); setOpen(false); }}
+              aria-pressed={size === key}
+              className={`flex w-full items-center gap-2 px-4 py-2 font-bold transition ${
+                key === 'small' ? 'text-xs' : key === 'normal' ? 'text-sm' : 'text-base'
+              } ${
+                size === key
+                  ? 'bg-[#1D4E89] text-white'
+                  : 'text-slate-800 hover:bg-[#1D4E89]/10 hover:text-[#1D4E89] dark:text-slate-200 dark:hover:bg-[#1D4E89]/20 dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LangDropdown({
+  open,
+  onToggle,
+  selected,
+  onSelect,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  selected: string;
+  onSelect: (lang: string) => void;
+}) {
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        title="Select language"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        className="inline-flex h-10 items-center gap-2 rounded-full border border-[#1D4E89]/30 bg-[#1D4E89]/10 px-3 text-sm font-medium text-[#1D4E89] transition hover:bg-[#1D4E89]/20 hover:border-[#1D4E89]/50 dark:border-[#1D4E89]/40 dark:bg-[#1D4E89]/20 dark:text-white dark:hover:bg-[#1D4E89]/30"
+      >
+        <Globe size={16} />
+        <span>{selected}</span>
+        <ChevronDown size={14} />
+      </button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-2 w-28 overflow-hidden rounded-2xl border border-[#1D4E89]/20 bg-white shadow-xl dark:border-[#1D4E89]/30 dark:bg-slate-900">
+          {['EN', 'HI', 'UR'].map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => onSelect(lang)}
+              className="w-full px-3 py-2 text-left text-sm text-slate-800 transition hover:bg-[#1D4E89]/10 hover:text-[#1D4E89] dark:text-slate-200 dark:hover:bg-[#1D4E89]/20 dark:hover:text-white"
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
+  const [fontSize, setFontSize] = useState<FontSize>('normal');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const mobileMenuId = 'mobile-menu';
 
-  const toggleSubmenu = (label: string) => {
-    setActiveSubmenu((current) => (current === label ? null : label));
-  };
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('fontSize') as FontSize | null;
+      if (stored === 'small' || stored === 'normal' || stored === 'large') setFontSize(stored);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const sizeMap: Record<FontSize, string> = { small: '87.5%', normal: '100%', large: '112.5%' };
+    document.documentElement.style.fontSize = sizeMap[fontSize];
+    try { localStorage.setItem('fontSize', fontSize); } catch {}
+  }, [fontSize]);
+
+  const closeMenu = () => { setMobileOpen(false); setActiveSubmenu(null); };
+  const closeSearch = () => { setSearchOpen(false); setSearchQuery(''); };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeSearch(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 relative border-b border-slate-200 bg-white/95 text-slate-950 shadow-xl shadow-slate-900/5 backdrop-blur-xl h-20 dark:border-brand-700 dark:bg-navy-950 dark:text-slate-100 dark:shadow-brand-950/40">
-      <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle menu"
-          aria-expanded={mobileOpen}
-          aria-controls={mobileMenuId}
-          className="inline-flex flex-col h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-        >
-          <span className="block h-0.5 w-6 bg-current" />
-          <span className="block h-0.5 w-6 bg-current my-1" />
-          <span className="block h-0.5 w-6 bg-current" />
-        </button>
+    <>
+      {/* Backdrop — blocks page content when menu is open */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 dark:bg-black/75"
+          onClick={closeMenu}
+          aria-hidden="true"
+        />
+      )}
 
-        <Link href="/" aria-label="Home" className="flex items-center gap-3 text-base font-semibold text-slate-950 dark:text-slate-100 lg:text-lg">
-          <Image src={logo} alt="IIIT logo" width={300} height={250} className="h-auto" />
-        </Link>
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white text-slate-950 shadow-xl shadow-slate-900/5 backdrop-blur-xl h-20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/30">
+        <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
 
-        <div className="relative flex items-center gap-3">
+          {/* Hamburger */}
           <button
             type="button"
-            aria-label="Accessibility options"
-            title="Accessibility options"
-            className="hidden h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white md:inline-flex"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileMenuId}
+            className={`inline-flex flex-col ${iconBtnClass}`}
           >
-            <Accessibility size={18} />
+            <span className="block h-0.5 w-6 bg-current" />
+            <span className="block h-0.5 w-6 bg-current my-1" />
+            <span className="block h-0.5 w-6 bg-current" />
           </button>
 
-          <button
-            type="button"
-            aria-label="Screen reader"
-            title="Screen reader"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-          >
-            <Headphones size={18} />
-          </button>
+          {/* Logo */}
+          <Link href="/" aria-label="Home" className="flex items-center gap-3 text-base font-semibold text-slate-950 dark:text-slate-100 lg:text-lg">
+            <Image src={logo} alt="IIIT logo" width={300} height={250} className="w-auto h-auto" />
+          </Link>
 
-          <div className="relative">
-            <button
-              type="button"
-              title="Select language"
-              onClick={() => setLanguageOpen((prev) => !prev)}
-              aria-expanded={languageOpen}
-              aria-haspopup="listbox"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-            >
-              <Globe size={16} />
-              <span>{selectedLanguage}</span>
-              <ChevronDown size={14} />
-            </button>
-
-            {languageOpen ? (
-              <div className="absolute right-0 z-50 mt-2 w-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-brand-700 dark:bg-navy-950">
-                {['EN', 'HI', 'UR'].map((lang) => (
+          {/* Desktop actions */}
+          <div className="relative flex items-center gap-2">
+            {/* Expandable search */}
+            <div className="flex items-center gap-2">
+              {searchOpen ? (
+                <div className="flex items-center gap-2 rounded-full border border-[#1D4E89]/40 bg-[#1D4E89]/10 dark:bg-[#1D4E89]/20 px-3 py-2 transition-all duration-300">
+                  <Search size={15} className="shrink-0 text-[#1D4E89] dark:text-white" />
+                  <input
+                    autoFocus
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search…"
+                    className="w-44 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none dark:text-white dark:placeholder:text-slate-500"
+                  />
                   <button
-                    key={lang}
                     type="button"
-                    onClick={() => {
-                      setSelectedLanguage(lang);
-                      setLanguageOpen(false);
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-brand-700/20"
+                    onClick={closeSearch}
+                    aria-label="Close search"
+                    className="shrink-0 text-[#1D4E89]/60 hover:text-[#1D4E89] dark:text-white/50 dark:hover:text-white transition-colors"
                   >
-                    {lang}
+                    <X size={15} />
                   </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          <ThemeToggle />
-        </div>
-      </div>
-
-      <div
-        id={mobileMenuId}
-        aria-hidden={!mobileOpen}
-        className={`${mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'} absolute inset-x-0 top-full z-40 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-2xl shadow-black/10 backdrop-blur-2xl transition-opacity duration-300 ease-out dark:border-brand-700 dark:bg-navy-950 dark:shadow-black/40 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto`}
-      >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-slate-950 dark:text-white">Menu</span>
-          <button
-            type="button"
-            aria-label="Accessibility options"
-            title="Accessibility options"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-          >
-            <Accessibility size={18} />
-          </button>
-          <button
-            type="button"
-            aria-label="Screen reader"
-            title="Screen reader"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-          >
-            <Headphones size={18} />
-          </button>
-          <div className="relative">
-            <button
-              type="button"
-              title="Select language"
-              onClick={() => setLanguageOpen((prev) => !prev)}
-              aria-expanded={languageOpen}
-              aria-haspopup="listbox"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-            >
-              <Globe size={16} />
-              <span>{selectedLanguage}</span>
-              <ChevronDown size={14} />
-            </button>
-
-            {languageOpen ? (
-              <div className="absolute right-0 z-50 mt-2 w-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-brand-700 dark:bg-navy-950">
-                {['EN', 'HI', 'UR'].map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => {
-                      setSelectedLanguage(lang);
-                      setLanguageOpen(false);
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-brand-700/20"
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-950 transition hover:border-slate-900 hover:text-slate-950 dark:border-brand-600 dark:bg-navy-950 dark:text-slate-100 dark:hover:border-brand-100 dark:hover:text-white"
-            aria-label="Close menu"
-          >
-            ×
-          </button>
-        </div>
-        <nav aria-label="Mobile navigation" className="space-y-1">
-          {menuItems.map((item) => (
-            <div key={item.label} className="space-y-1 rounded-3xl border border-slate-200 bg-white/90 p-3 dark:border-brand-700 dark:bg-navy-950/95">
-              <button
-                type="button"
-                onClick={() => setActiveSubmenu((current) => (current === item.label ? null : item.label))}
-                className="flex w-full items-center justify-between rounded-2xl px-4 py-2 text-left text-sm font-medium text-slate-950 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-brand-700/20"
-              >
-                <span>{item.label}</span>
-                {item.children ? <span className="text-xs text-slate-400">{activeSubmenu === item.label ? '▴' : '▾'}</span> : null}
-              </button>
-              {item.children ? (
-                <div
-                  className={`space-y-1 pl-4 transition-opacity duration-200 ${
-                    activeSubmenu === item.label ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'
-                  }`}
-                >
-                  {item.children.map((child) => (
-                    <Link
-                      key={child.label}
-                      href={child.href}
-                      className="block rounded-2xl px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-brand-700/20 dark:hover:text-white"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        setActiveSubmenu(null);
-                      }}
-                    >
-                      {child.label}
-                    </Link>
-                  ))}
                 </div>
-              ) : null}
+              ) : (
+                <button
+                  type="button"
+                  aria-label="Open search"
+                  onClick={() => setSearchOpen(true)}
+                  className={iconBtnClass}
+                >
+                  <Search size={18} />
+                </button>
+              )}
             </div>
-          ))}
-        </nav>
-      </div>
-    </header>
+
+            <AccessibilityDropdown size={fontSize} onChange={setFontSize} />
+
+            <button
+              type="button"
+              aria-label="Screen reader"
+              title="Screen reader"
+              className={iconBtnClass}
+            >
+              <Headphones size={18} />
+            </button>
+
+            <LangDropdown
+              open={languageOpen}
+              onToggle={() => setLanguageOpen((prev) => !prev)}
+              selected={selectedLanguage}
+              onSelect={(lang) => { setSelectedLanguage(lang); setLanguageOpen(false); }}
+            />
+
+            <ThemeToggle />
+          </div>
+        </div>
+
+        {/* Mobile menu drawer — fully opaque background */}
+        <div
+          id={mobileMenuId}
+          aria-hidden={!mobileOpen}
+          className={`${
+            mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+          } absolute inset-x-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-4 shadow-2xl transition-opacity duration-300 ease-out dark:border-slate-700 dark:bg-slate-900 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto`}
+        >
+          {/* Mobile toolbar */}
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-sm font-semibold text-slate-950 dark:text-white">Menu</span>
+            <button
+              type="button"
+              onClick={closeMenu}
+              className={iconBtnClass}
+              aria-label="Close menu"
+            >
+              ×
+            </button>
+          </div>
+
+          {/* Nav items */}
+          <nav aria-label="Mobile navigation" className="space-y-1">
+            {menuItems.map((item) => (
+              <div
+                key={item.label}
+                className="space-y-1 rounded-2xl border border-[#1D4E89]/20 bg-gradient-to-br from-[#1D4E89]/5 to-transparent p-3 dark:border-[#1D4E89]/30 dark:from-[#1D4E89]/20 dark:to-[#1D4E89]/5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveSubmenu((cur) => (cur === item.label ? null : item.label))}
+                  className="flex w-full items-center justify-between rounded-xl px-4 py-2 text-left text-sm font-medium text-slate-900 transition hover:bg-[#1D4E89]/10 hover:text-[#1D4E89] dark:text-white dark:hover:bg-[#1D4E89]/30"
+                >
+                  <span>{item.label}</span>
+                  {item.children && (
+                    <span className="text-xs text-[#1D4E89] dark:text-[#F2C94C]">
+                      {activeSubmenu === item.label ? '▴' : '▾'}
+                    </span>
+                  )}
+                </button>
+                {item.children && (
+                  <div
+                    className={`space-y-1 pl-4 transition-opacity duration-200 ${
+                      activeSubmenu === item.label ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'
+                    }`}
+                  >
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.label}
+                        href={child.href}
+                        className="block rounded-xl px-4 py-2 text-sm text-slate-600 transition hover:bg-[#1D4E89]/10 hover:text-[#1D4E89] dark:text-slate-300 dark:hover:bg-[#1D4E89]/20 dark:hover:text-white"
+                        onClick={closeMenu}
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+        </div>
+      </header>
+    </>
   );
 }

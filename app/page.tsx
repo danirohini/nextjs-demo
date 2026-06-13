@@ -1,10 +1,18 @@
 import CarouselSlider from '../components/CarouselSlider';
+import SanityCarousel from '../components/SanityCarousel';
 import Testimonials from '../components/Testimonials';
 import NewsAchievements from '../components/NewsAchievements';
-import { getTestimonial } from '../lib/sanity';
+import FacultyStoriesTabs from '../components/FacultyStoriesTabs';
+import PlacementPartners from '../components/PlacementPartners';
+import InformationDesk from '../components/InformationDesk';
+import StatsBar from '../components/StatsBar';
+import UpcomingEvents from '../components/UpcomingEvents';
+import NoticeBoard from '../components/NoticeBoard';
+import { getTestimonial, getCarousel } from '../lib/sanity';
 
 export default async function Home() {
   const testimonials = await getTestimonial();
+  const carouselSlides = await getCarousel();
 
   const pageContent = {
     heroHeading: 'To address the challenges faced by the Indian IT industry and the growth of the domestic IT market, the Ministry of Education (MoE), Government of India, intends to establish twenty Indian Institutes of Information Technology (IIIT)on a Not-for-profit Public Private Partnership (N-PPP) basis.',
@@ -76,37 +84,25 @@ export default async function Home() {
       <section className="bg-slate-950 text-white py-14">
         <div className="max-w-6xl mx-auto px-6 text-center">
           <p className="text-sm uppercase tracking-[0.3em] text-[#F2C94C] mb-4">Welcome to IIIT Pune</p>
-          <h6 className="text-xl sm:text-xl font-bold mb-4">
+          <h1 className="text-xl sm:text-xl font-bold mb-4">
             {pageContent?.heroHeading ?? 'To address the challenges faced by the Indian IT industry and the growth of the domestic IT market, the Ministry of Education (MoE), Government of India, intends to establish twenty Indian Institutes of Information Technology (IIIT)on a Not-for-profit Public Private Partnership (N-PPP) basis.'}
-          </h6>
+          </h1>
           <p className="mx-auto max-w-3xl text-lg text-slate-200">
             {pageContent?.heroText ?? 'The partners in setting up the IIITs would be the Ministry of Education (MoE), the governments of the respective States where each IIIT will be established, and the industry.'}
           </p>
         </div>
       </section>
 
-      <CarouselSlider />
+      <StatsBar />
+      <SanityCarousel slides={carouselSlides} />
+     {/*  <CarouselSlider /> */}
+      <FacultyStoriesTabs />
       <NewsAchievements items={newsItems} />
+      <UpcomingEvents />
+      <InformationDesk />
       <Testimonials testimonials={testimonials} />
-      <div className="px-6 py-2 max-w-7xl mx-auto">
-        <section className="rounded-[2rem] border border-slate-200/20 bg-white/90 dark:border-slate-700/50 dark:bg-slate-950/90 p-10 shadow-xl shadow-slate-900/5 dark:shadow-slate-950/40 backdrop-blur-xl">
-          <div className="text-center mb-8">
-            <p className="text-sm uppercase tracking-[0.3em] text-[#1D4E89] dark:text-brand-200 mb-3">Placement Partners</p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">Where our students are placed</h2>
-            <p className="mt-3 text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-              Leading companies that hire IIIT Pune graduates, showcasing our strong industry connections.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-center justify-center">
-            {['Infosys', 'Deloitte', 'IBM', 'TCS', 'Capgemini', 'Wipro'].map((company) => (
-              <div key={company} className="flex h-20 items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 text-center text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
-                {company}
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+      <NoticeBoard />
+      <PlacementPartners />
     </>
   );
 }

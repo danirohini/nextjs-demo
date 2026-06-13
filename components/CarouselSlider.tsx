@@ -85,7 +85,7 @@ export default function CarouselSlider() {
 
   return (
     <section className="relative w-full py-8 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-6" style={{ overflowX: 'clip' }}>
         {/* Carousel Container */}
         <div className="relative">
           <div className="overflow-hidden rounded-2xl">
@@ -168,27 +168,25 @@ export default function CarouselSlider() {
           </div>
 
           {/* Navigation Buttons */}
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-between px-4">
-            <m.button
-              onClick={() => paginate(-1)}
-              className="pointer-events-auto p-3 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label="Previous slide"
-            >
-              <ChevronLeft size={28} />
-            </m.button>
+          <m.button
+            onClick={() => paginate(-1)}
+            className="absolute -left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-[#1D4E89] hover:bg-[#173f6f] text-white transition-all hidden lg:flex items-center justify-center shadow-lg"
+            whileHover={{ scale: 1.1, x: -4 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Previous slide"
+          >
+            <ChevronLeft size={24} />
+          </m.button>
 
-            <m.button
-              onClick={() => paginate(1)}
-              className="pointer-events-auto p-3 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-md transition-colors"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label="Next slide"
-            >
-              <ChevronRight size={28} />
-            </m.button>
-          </div>
+          <m.button
+            onClick={() => paginate(1)}
+            className="absolute -right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-[#1D4E89] hover:bg-[#173f6f] text-white transition-all hidden lg:flex items-center justify-center shadow-lg"
+            whileHover={{ scale: 1.1, x: 4 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Next slide"
+          >
+            <ChevronRight size={24} />
+          </m.button>
         </div>
 
         {/* Dot indicators */}

@@ -3,14 +3,39 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import ScrollToTop from '../components/ScrollToTop';
 
 export const metadata: Metadata = {
-  title: 'IIIT - Modern Educational Institute',
+  title: {
+    default: 'IIIT Pune — Indian Institute of Information Technology',
+    template: '%s | IIIT Pune',
+  },
   description:
-    'A modern, accessible, and fast website template for an educational institute.',
+    'Indian Institute of Information Technology (IIIT) Pune — a Not-for-profit Public Private Partnership (N-PPP) institute under the Ministry of Education, Government of India, located in Talegaon Dabhade, Pune, Maharashtra.',
+  keywords: ['IIIT Pune', 'IIIT', 'information technology', 'B.Tech', 'engineering college', 'Pune', 'Talegaon Dabhade', 'Ministry of Education'],
+  authors: [{ name: 'IIIT Pune' }],
   openGraph: {
-    title: 'IIIT - Modern Educational Institute'
-  }
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'IIIT Pune',
+    title: 'IIIT Pune — Indian Institute of Information Technology',
+    description:
+      'Indian Institute of Information Technology (IIIT) Pune — shaping tomorrow\'s technology leaders under MoE, Government of India.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'IIIT Pune — Indian Institute of Information Technology',
+    description:
+      'Indian Institute of Information Technology (IIIT) Pune — shaping tomorrow\'s technology leaders under MoE, Government of India.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
+  icons: {
+    icon: '/favicon.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <ScrollToTop />
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { motion as framerMotion } from 'framer-motion';
 const motion: any = framerMotion;
 import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -69,7 +70,7 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
 
   return (
     <section className="relative w-full py-5 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-6" style={{ overflowX: 'clip' }}>
         <motion.div
           className="text-center mb-16"
           initial={{ opacity: 0, y: -20 }}
@@ -88,7 +89,7 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
           </motion.span>
 
           <motion.h2
-            className="text-4xl sm:text-5xl font-bold text-brand-900 dark:text-white mt-4 mb-4"
+            className="text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white mt-4 mb-4"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: '-100px' }}
@@ -158,7 +159,7 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
                   </motion.div>
 
                   <motion.p
-                    className="text-brand-200 mb-6 leading-relaxed"
+                    className="text-slate-300 mb-6 leading-relaxed"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.4, duration: 0.5 }}
@@ -180,9 +181,11 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
                   >
                     <div className="flex items-center gap-4">
                       {testimonial.photoUrl ? (
-                        <img
+                        <Image
                           src={testimonial.photoUrl}
                           alt={displayName}
+                          width={56}
+                          height={56}
                           className="h-14 w-14 rounded-full object-cover border border-white/20"
                         />
                       ) : (
